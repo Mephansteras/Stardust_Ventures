@@ -3,13 +3,14 @@
   "hullId": "stardust_stormherald_mid",
   "displayName": "Support",
   "goalVariant": true,
-  "fluxCapacitors": 16,
+  "fluxCapacitors": 14,
   "fluxVents": 30,
   "quality": 1,
   "permaMods": [],
   "hullMods": [
     "hardenedshieldemitter",
-    "turretgyros"
+    "turretgyros",
+    "extendedshieldemitter"
   ],
   "weaponGroups": [
     {

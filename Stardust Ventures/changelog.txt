@@ -169,3 +169,8 @@ v0.9.5 = Stargazer Resprite and Hullmod addition to mark planets with ruins as i
 		Fixed some minor descriptions
 		Updated some variants
 		Oort Travelers get some minor sprite updates and dimmable cores
+v0.9.6 = Rebalanced Storm Herald OP and DP to match Eagle
+		Updated some variants
+		Added Hegemony Storm Herald variant
+		Slightly increased tracking of Diana's weapon projectiles
+		Reduced the DP cost of the Cosmic Horror

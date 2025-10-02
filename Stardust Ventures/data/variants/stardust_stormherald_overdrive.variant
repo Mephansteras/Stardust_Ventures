@@ -4,12 +4,13 @@
   "displayName": "Overdriven",
   "goalVariant": true,
   "fluxCapacitors": 10,
-  "fluxVents": 5,
+  "fluxVents": 6,
   "quality": 1,
   "permaMods": [],
   "hullMods": [
     "safetyoverrides",
-    "magazines"
+    "magazines",
+    "insulatedengine"
   ],
   "weaponGroups": [
     {

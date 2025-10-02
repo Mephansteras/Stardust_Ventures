@@ -9,7 +9,7 @@
   "center": [88.5, 115],
   "collisionRadius": 177,
   "shieldCenter": [0, 0],
-  "shieldRadius": 165.5,
+  "shieldRadius": 173,
   "viewOffset": 0,
   "weaponSlots": [
     {

@@ -4,7 +4,7 @@
   "displayName": "Hunter",
   "goalVariant": true,
   "fluxCapacitors": 20,
-  "fluxVents": 20,
+  "fluxVents": 30,
   "quality": 1,
   "permaMods": [],
   "hullMods": [

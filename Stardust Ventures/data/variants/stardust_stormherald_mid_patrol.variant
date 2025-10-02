@@ -3,14 +3,15 @@
   "hullId": "stardust_stormherald_mid",
   "displayName": "Patrol",
   "goalVariant": true,
-  "fluxCapacitors": 15,
+  "fluxCapacitors": 10,
   "fluxVents": 30,
   "quality": 1,
   "permaMods": [],
   "hullMods": [
     "hiressensors",
     "magazines",
-    "auxiliarythrusters"
+    "auxiliarythrusters",
+    "unstable_injector"
   ],
   "weaponGroups": [
     {

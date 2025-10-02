@@ -76,7 +76,7 @@ public class stardust_DianasProjectileScript extends BaseEveryFrameCombatPlugin 
     private static final float TARGET_REACQUIRE_ANGLE = 90f;
 
     //How fast the projectile is allowed to turn, in degrees/second
-    private static final float TURN_RATE = 12f;
+    private static final float TURN_RATE = 20f;
 
     //If non-zero, the projectile will sway back-and-forth by this many degrees during its guidance (with a sway period determined by SWAY_PERIOD).
     //High values, as one might expect, give very poor tracking. Also, high values will decrease effective range (as the projectiles travel further) so be careful

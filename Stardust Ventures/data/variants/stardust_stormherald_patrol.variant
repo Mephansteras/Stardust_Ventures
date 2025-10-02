@@ -3,13 +3,14 @@
   "hullId": "stardust_stormherald",
   "displayName": "Patrol",
   "goalVariant": true,
-  "fluxCapacitors": 19,
+  "fluxCapacitors": 20,
   "fluxVents": 20,
   "quality": 1,
   "permaMods": [],
   "hullMods": [
     "targetingunit",
-    "hiressensors"
+    "hiressensors",
+    "stabilizedshieldemitter"
   ],
   "weaponGroups": [
     {

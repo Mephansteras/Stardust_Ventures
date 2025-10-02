@@ -3,13 +3,14 @@
   "hullId": "stardust_stormherald_mid",
   "displayName": "Attack",
   "goalVariant": true,
-  "fluxCapacitors": 15,
+  "fluxCapacitors": 13,
   "fluxVents": 30,
   "quality": 1,
   "permaMods": [],
   "hullMods": [
     "stabilizedshieldemitter",
-    "targetingunit"
+    "targetingunit",
+    "extendedshieldemitter"
   ],
   "weaponGroups": [
     {
