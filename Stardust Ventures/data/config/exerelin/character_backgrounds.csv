@@ -1,0 +1,2 @@
+id,name,shortDescription,longDescription,order,iconPath,plugin
+stardust_exploration,Wayfarer,"You were crew on an old survey ship, and when the captain retired he left you a few leads.",You begin with several exploration leads from your surveying days: the rough locations of two derelict ships (cruiser-sized or larger) and rumors of an unidentified weapon blueprint. Each is marked in your intel waiting for you to someday follow up on it. ,50,graphics/icons/missions/visit_object.png,data.scripts.campaign.backgrounds.stardust_ExplorationBackground

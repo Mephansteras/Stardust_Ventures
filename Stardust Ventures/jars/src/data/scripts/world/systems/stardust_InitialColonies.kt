@@ -50,8 +50,8 @@ class stardust_InitialColonies {
             }
             var sys_x = system.location.getX()
             var sys_y = system.location.getY()
-            if ( (abs(sys_x) < MinDist) or (abs(sys_x) > MaxDist) ) skip = true
-            if ( (abs(sys_y) < MinDist) or (abs(sys_y) > MaxDist) ) skip = true
+            val distFromCore = stardust_WorldUtils.getDistance(0f, 0f, sys_x, sys_y)
+            if ( (distFromCore < MinDist) or (distFromCore > MaxDist) ) skip = true
             if (skip)
             {
                 //log.info("  Skipping system ${system.name}  x: $sys_x y: $sys_y")

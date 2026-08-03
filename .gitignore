@@ -5,3 +5,6 @@ Stardust Ventures/data/weapons/.~lock.weapon_data.csv#
 Stardust Ventures/data/config/indEvo/.~lock.reverse_engineering_whitelist.csv\#
 Stardust Ventures/data/config/indEvo/.~lock.printing_whitelist.csv\#
 *.csv#
+
+# orecart-code local index (per-project code graph — machine-local, not source)
+.varve/

@@ -60,6 +60,7 @@ public class stardust_FleetStatManager implements EveryFrameScript
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
         calcAgilityBonus(playerFleet);
         applyHarmonics(playerFleet);
+        applyCommissionBonus(playerFleet);
 
 
         if (surveyor == null) { surveyor = new stardust_PartialSurvey(); }
@@ -248,6 +249,34 @@ public class stardust_FleetStatManager implements EveryFrameScript
                     penaltyReduction);
             MutableStat fleetChecked = new MutableStat(0.0F);
             fleetStats.addTemporaryModMult(365f, HARMONIC_ID, HARMONIC_DESC, 1f, fleetChecked);
+        }
+    }
+
+    // Stardust Ventures commission bonus: +sensor range while commissioned.
+    // Sensor range is a fleet stat, so it can't be applied from the stardust_CHM_commission
+    // hullmod itself (that only gets per-ship MutableShipStatsAPI). Commissioned Hull Mods (CHM)
+    // adds that hullmod to fleet members while commissioned; we detect it here and apply/remove
+    // the fleet-level sensor range mod to match.
+    private static void applyCommissionBonus(CampaignFleetAPI fleet)
+    {
+        boolean commissioned = false;
+        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy())
+        {
+            if (member.getVariant().hasHullMod("stardust_CHM_commission"))
+            {
+                commissioned = true;
+                break;
+            }
+        }
+
+        if (commissioned)
+        {
+            fleet.getStats().getSensorRangeMod().modifyPercent(stardust_CHM_commission.SENSOR_RANGE_ID,
+                    stardust_CHM_commission.SENSOR_RANGE_BONUS, "Stardust Ventures Commission");
+        }
+        else
+        {
+            fleet.getStats().getSensorRangeMod().unmodify(stardust_CHM_commission.SENSOR_RANGE_ID);
         }
     }
 
