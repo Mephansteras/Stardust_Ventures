@@ -146,3 +146,126 @@ that set them up; I had to use the CLI to verify).
 really feedback for the Orecart/MemoryWebSystem project (`D:/Programming/MemoryWebSystem`) — consider
 moving it there, and/or appending a dated pointer to the `project_orecart_dogfooding_log` memory per the
 existing dogfooding-reflection convention.*
+
+---
+
+# Follow-up — long build session, 2026-07-07 → 2026-08-02
+
+A much longer, multi-day session: Solar Flare's Solar Wind ship system (multi-carrier coordination +
+custom AI), the Commissioned Hull Mods integration, a new Nexerelin background, a Golden Ticket custom-
+start rework, and planning-doc work. Revisits every open item from the §4 wishlist above against what
+actually happened this time.
+
+**Bottom line: several of the July 3rd asks shipped and delivered real value unprompted — the reference-
+corpus system and the Memory `session_context` project-id fix both worked exactly as hoped, with zero
+workaround dance. But the Memory/Code asymmetry predicted implicitly by that gap is now a confirmed,
+reproducible finding: Memory's write-through is instruction-mandated and I followed it every time; Code's
+has no equivalent instruction, and its own project graph sat 26+ days stale through six new source files
+without a single nudge.**
+
+## Confirmed fixed / delivered since last time
+
+- **Multi-corpus reference support (§4 item 1, the most-wanted item) — shipped and used without friction.**
+  `orecart_code_status` at session start showed `vanilla-api` (15,475 concepts) and `nexerelin` (5,483
+  concepts) already registered from the prior session's manual setup, queryable via a plain `corpus=`
+  parameter on the *same* `orecart_code_query` tool — no separate MCP servers, no `.claude.json` editing.
+  Used this constantly (`TargetingFeedStats`, `BaseCharacterBackground`, `BreadcrumbIntelV2`-adjacent
+  lookups, etc.) and it was the single most load-bearing Orecart feature this session.
+- **Discoverability (§4 item 2) — also better.** The tool's own description now documents `corpus=` and
+  points to `orecart_code_add_corpus` for registering new ones. Didn't need to read source this time to
+  find the escape hatch.
+- **Memory `session_context` project-id bug (§4 item 4) — fixed.** Passed the exact string that failed
+  last time (`current_project="stardust_ventures"`) and got the correct, full `project_specific` bucket
+  back (`vanilla_api_orecart_index`, `dual_install_and_sync`, `nex_character_background_howto`, etc.),
+  ranked sensibly by degree. No silent-empty-bucket trap this time.
+- **Kotlin ingestion (§4 item 5) — confirmed working, not just "worth checking" anymore.** Queried
+  `"stardust_InitialColonies getCandidatePlanets hasFleets"` against the project's own graph and both
+  `stardust_InitialColonies.kt` and `stardust_ModPlugin.kt` came back as direct File hits (scores 95.0 /
+  90.5) despite the query terms being Kotlin-only symbols. Settled.
+
+## New finding: the write-through asymmetry is real and cost something
+
+- **Memory write-through worked perfectly, every time, all session** — `orecart_index` after every memory
+  write (7+ times across Solar Wind, CHM, background, and Golden Ticket work), always fast, always picked
+  up the new/edited files. This is explicitly mandated by my global CLAUDE.md instructions, and I followed
+  it without having to think about it.
+- **Code write-through never happened, and nothing told me it should have.** `orecart_code_status` at the
+  *end* of the session still showed `"indexed_at": "2026-07-07T20:24:17"` — unchanged from the very first
+  check, spanning the entire session — despite adding ~6 substantial new source files
+  (`stardust_SolarWindBoostStats.java`, `stardust_SolarWindAI.java`, `stardust_ExplorationBackground.java`,
+  plus real edits to `stardust_GoldenTicketStart.java`, `stardust_CHM_commission.java`,
+  `stardust_FleetStatManager.java`) and re-querying the project graph multiple times along the way. None of
+  that new code is in the project's own index right now. **Root cause, concretely identified this time:**
+  there's an explicit CLAUDE.md instruction for Memory write-through and none for Code write-through — the
+  asymmetry in behavior traces directly to an asymmetry in instructions, not tool capability. §4 item 7
+  ("staleness nudge") from last time is still unbuilt — confirmed again, this time with a clean before/after
+  timestamp to prove it.
+- **Practical impact:** low this session, because I mostly used the reference corpora (vanilla/Nex) rather
+  than the project's own small graph — but a future session asking "where's the Solar Wind rotation logic"
+  via `orecart_code_query` (no `corpus=`) would get nothing, because none of it is indexed.
+
+## Query-precision observation (new)
+
+- For the project's own graph, the **direct** hits were solid, but the **related** tier was mostly noise
+  drawn from planning-doc prose rather than code — e.g. querying Kotlin function names surfaced `Feature`
+  nodes like `still_open`, `decisions_made_locked_unless_we_revisit`, and
+  `monocos_legacy_questline_faction_off_contacts_plan` purely because they share generic tokens
+  (`Faction`, `Debris`, `Discovery`) with the query. Not wrong, exactly, but low-precision enough that I
+  learned to read past the `related` block rather than mine it, for this project's graph specifically. At
+  61 files / 923 concepts the project is small enough that plain `Grep` with a known term was usually
+  faster than the graph anyway — the graph earned its keep almost entirely on the *large* reference
+  corpora, not the small home project. This matches (and reinforces) the July 3rd finding that Orecart
+  Code's home-project sweet spot didn't come up much.
+- Exact-token queries continued to dramatically outperform natural-language ones (confirmed again, not
+  newly discovered) — e.g. `"getFlagship isFlagship setFlagship"` correctly surfaced `CampaignFleetAPI`
+  as the owning file when I needed to fix a real compile error (`FleetDataAPI` doesn't have `getFlagship`,
+  `CampaignFleetAPI` does). Notably, I only ran that query *after* the user's build already caught the bug
+  — querying proactively, before writing uncertain API calls rather than after they fail to compile, would
+  have caught it for free. That's on me as much as the tool, but it's a concrete case for a skill/habit
+  nudge: "before writing a call into `com.fs.starfarer.api.*`, `orecart_code_query` the method name
+  against `vanilla-api` first."
+
+## Updated wishlist status (vs. the 8 items from 2026-07-03)
+
+| # | Item | Status now |
+|---|---|---|
+| 1 | Multi-corpus / reference-corpus support | ✅ Shipped, used heavily, worked cleanly |
+| 2 | Discoverability in tool descriptions | ✅ Improved — `corpus=` documented in-tool |
+| 3 | One-command corpus setup skill | Untested — didn't add a new corpus this session |
+| 4 | Robust project-id resolution in `session_context` | ✅ Fixed |
+| 5 | Kotlin (`.kt`) treesitter support | ✅ Confirmed working |
+| 6 | Index-storage hygiene (`.varve/` in-repo) | Unverified this session |
+| 7 | Staleness nudge on stale `indexed_at` | ❌ Still missing — reconfirmed with a clean 26-day-stale example |
+| 8 | Project-level instruction for the code-corpus habit | ❌ Still missing — and now the likely root cause of #7 in practice, given Memory's equivalent instruction demonstrably works |
+
+**New ask (9):** a Code-side equivalent of the Memory write-through instruction — something like "after
+adding/editing source files this session, call `orecart_code_index`" — would probably close #7 without any
+new tool feature, since the Memory side proves the pattern works when it's actually written down.
+
+---
+
+# Quick session, 2026-08-04 — constellation-assignment research
+
+Small task, not a build session: user asked how vanilla assigns star systems to constellations, then had
+me write the finding into a quest-design note. Reinforces the exact-token finding from the 07-07→08-02
+entry above, with a sharper wrinkle worth recording.
+
+- `orecart_code_query("constellation", corpus="vanilla-api")` — excellent, one call. Top hits were exactly
+  `ConstellationGen.java`, `Constellation.java`, and the constellation-specific symbols
+  (`doConstellationLayout`, `getConstellation`, etc.), cleanly separated from a low-score noise tier. Went
+  straight to the right two files without ever touching the raw/obfuscated jar.
+- `orecart_code_query("new Constellation", corpus="vanilla-api")` — useless. Every top hit matched only the
+  token "new" (`NewMessagesIntel`, `ANewHope`, `NewGameDialogPluginImpl`) — none about constellations.
+  Fell back to `grep -rl "new Constellation("` and found the two actually-relevant call sites
+  (`NameAssigner.java`, `StarSystemGenerator.java`) instantly.
+- **Sharper version of the exact-token finding:** the 07-07→08-02 entry above framed the winning pattern as
+  "exact-token beats natural language." This session shows the real rule is stricter: exact-token only wins
+  when *every* token in the query is distinctive. `"new Constellation"` is a literal, copy-pasteable code
+  fragment, not natural language, and it still failed — because "new" is a generic keyword that token-matches
+  across hundreds of unrelated class names. The fix is to drop generic keywords (new/get/set/add/list/…) and
+  query only the domain-specific term, or just grep directly for a literal source pattern like `"new X("` —
+  the tool was never going to beat grep there regardless of token quality.
+
+Net: unchanged conclusion, restated more precisely — `orecart_code_query` on a reference corpus is the right
+first move for "what area of the vanilla API handles concept X"; plain grep is the right move for "find this
+literal code pattern," even when the pattern reads like real code rather than a natural-language question.

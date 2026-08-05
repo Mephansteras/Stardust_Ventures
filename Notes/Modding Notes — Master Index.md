@@ -24,6 +24,7 @@ Related docs:
 | **Pirate Moonlight Walker** | Pirate variant with secure cargo holds. |
 | **Capital ships (line)** | Industry capitals: ore smelter, fuel refinery, factory ships. Exploration command capital (hullmod: better survey with additional survey ships in fleet?). Salvage/Repair/Refit ship. |
 | **Solar Flare rework** | Give it a B deck + resprite so it earns the Fleet Carrier role. (See [[solar-flare-reveal-effect]] memory for the reveal-effect technique already explored; [[starsector-dp-from-supplies-recover]] for DP costing.) |
+| **Warp Diver system** | Current version is just the Omen's. We want something interesting and unique. Need to review other mods E-War ships to see what they do. We want something interesting and hopefully fairly unique.|
 
 ## 2. To Do — Weapons
 
@@ -262,6 +263,7 @@ derelict), the BP plant, and three `BreadcrumbIntelV2` markers. **Difficulty Low
 
 - **Thrasher-class destroyer** and **Slasher-class frigate** (EVE-inspired). If added, make them less energy-focused — they mainly used projectile weapons in EVE, so hybrid mounts would fit.
 - Diana's weapons were added to the Nex mining-strength table and given mining strength (logistic ships too). *(reporter's note)*
+- **Most common player request: more quests and other reasons to leave the core worlds.** General design direction, not a single item — expect more quests/bar events built around pulling the player out to explore going forward (the Exploration background, the Candle in the Dark quest §12, and the Danlia/Ravenna exploration-contact ideas in §4 are already steps in that direction).
 
 ---
 
@@ -270,6 +272,31 @@ derelict), the BP plant, and three `BreadcrumbIntelV2` markers. **Difficulty Low
 - SDV shops should spawn in **Zagan (Ilm)**, **Arcadia (Agreus)**, and **Eos Exodus (Baetis)**.
 - Document the *system* info in the OP forum post, not just planet names (also in §5).
 - (Faction-off submarket selection already handled by `openSubMarkets()` — see the [Monoco plan](Monoco%20Legacy%20Quest%20Plan.md) §Feature 1.)
+
+---
+
+## 12. Quest - A Candle in the Dark
+
+- Main idea: A noble family had a colony out in the rim before the collapse. When things went bad, most people were evacuated to the core but not everyone. During the 1st AI war the system was overrun with AI Ships. Fully cut off, the colony decivilized.
+
+Now, the last remaining member of that family wants to reclaim their ancestral home. They have lost what wealth and position the family used to have, and see this as their last chance at redemption. They use their remaining wealth to acquire a Solar Flare (named The Last Light - Maybe make it unique, give it a custom paint job and system?). The find various allies, old family friends, the decendents of some of those who fled the collapse, rufugees from Maiarth, etc. But they are unsure if this ragtag fleet can liberate the system, so they want to enlist the player's assistance. They offer their flagship as payment if the mission is a success. 
+
+- Quest chain - How does this start? What intermediate steps are involved? Probably a bar event. Independant or League market, most likely.
+  Possible steps - Scouting the system, Gathering Allies, Interference (Will this new colony be independant? League? Hegemony? Other powers want to be involved.) Then the final mission to the target system and the battle against the AI ships.
+  Maybe have Danlia involved with the first step around scouting, it's her purvue and a fitting role for SDV. Which means maybe the start depends on the set-up. If Talia exists and Stardust Hall is in SDV hands, then the player can get this quest via Danlia as a contact. If only the shops exist, maybe wherever she is there as a contact. If faction and shops are turned off, then maybe she just shows up on an Independant planet and it's a bar event.
+  Note - we'll need to make sure that the player's fleet is strong enough to start this chain. We should check how vanilla quests determine this.
+  We don't want to dictate what the player does here. They may play it streight and help, they may try to give one of the factions leverage over the new colony, they may betray the quest giver and fight them for the system once the AI threat is over. Or they could clear out the AI on their own and just plop a colony down. We'll want to handle any of those options. 
+  Main reward is the ship, if the player goes along fully. If they betray, they get a nice system. If they help a Faction...what then? Credits and rep, probably.
+
+  System: The main planet should be a habitable terran, should have decent ruins on it, maybe some nice special feature. Decivilized population, as well. Although if the player helps the heir, the planet will lose the decivilized aspect (and gain a free population level?). The system should be otherwise good but not amazing. We're not trying to build the perfect player system here, we just want it to be good enough to be tempting. Could allow for some randomness just to keep things interesting between runs. It should also be placed semi-randomly. Maybe we can have the game find a suitable constellation in a reasonable band away from the core worlds and put it there? We'll need to look into those options. 
+
+  **Placement tech (checked against vanilla source, `StarSystemGenerator`/`Constellation`/`ConstellationGen`):** vanilla constellations aren't a fixed list — they're a `Constellation` object holding a `List<StarSystemAPI>`, and each `StarSystemAPI` just has a `getConstellation()`/`setConstellation()` back-reference. There's no "slot count" limit, so dropping a hand-built system into an existing constellation is legitimate, not a hack:
+  1. Build the system normally (`Global.getSector().createStarSystem(name)` + hand-placed planets/ruins/decivilized pop, same as any custom quest system).
+  2. Pick a target constellation by walking `Global.getSector().getStarSystems()`, calling `.getConstellation()` on a known vanilla system out in the rim, and sorting candidates by distance from a `sortFrom` point (core-worlds center) — this is exactly the pattern vanilla's own theme generators use (`getSortedAvailableConstellations()` in `RuinsThemeGenerator`/`DerelictThemeGenerator`/`RemnantThemeGenerator`, sorted *descending* by distance so "far from sortFrom" pops to the top). Gives us the "reasonable band away from the core worlds" behavior almost for free.
+  3. Add the system to it and link it back: `constellation.getSystems().add(newSystem); newSystem.setConstellation(constellation);`
+  4. Position it near that constellation's other systems — e.g. place it at `constellation.getLocation()` (centroid of existing member systems) plus a random offset respecting `StarSystemGenerator.MIN_STAR_DIST`/`MAX_STAR_DIST` from the nearest neighbor, so it doesn't overlap. Don't need to run the full spring-layout sim (`ConstellationGen.doConstellationLayout`) for one extra system — that's for laying out a whole constellation from scratch.
+  5. Optional polish: `NebulaEditor.clearArc(...)` around the new system's location/hyperspace radius if the constellation is a nebula type, matching what `StarSystemGenerator.generate()` does for normal procgen systems, so it doesn't look like it's sitting in un-cleared fog.
+  - Full trace of the vanilla flow (for whoever revisits this): sector-level `SectorProcGen.generate()` grid-places ~100 constellations → `StarSystemGenerator.generate()` rolls a star count (`Math.round(getNormalRandom(1,7))`) and builds that many systems → `ConstellationGen.doConstellationLayout()` spring-simulates their positions into a cluster → systems get `setConstellation(c)`'d onto the new `Constellation`. Full source: `com/fs/starfarer/api/impl/campaign/procgen/{StarSystemGenerator,Constellation,ConstellationGen}.java` in the `vanilla-api` orecart reference corpus.
 
 ---
 
