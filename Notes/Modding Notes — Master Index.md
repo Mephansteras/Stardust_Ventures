@@ -145,6 +145,8 @@ and the dialog/credits flow. Mod-added markets are included automatically (on-th
 | **Proton gun** | Revisit damage & flux — a bit too flux-efficient right now. |
 | **Cloudburst missiles** | Reworked (DONE) but may still want value tweaks. |
 | **Third-party worlds ignoring colonization guards** | Same bug class, two known cases — whatever fixes one likely fixes both. (1) **Wide Horizons** has a Dark System that can apparently be colonized; prevent if possible. (2) **Unknown Skies'** Sakura World can get populated even when set to untouchable-by-AI. Need to sort this out for world-gen colonies generally. |
+| **Storm Bringer vs. 0.98.5a Conquest** | Vanilla Conquest went 45→55 speed (accel 20→25, decel 15→20), so the Storm Bringer's speed edge over its baseline fell from +15 to +5. Brion (2026-11-15): *probably* raise its speed, but sim it against the new Conquest first. |
+| **Warp Diver stock loadout** | Hit twice by 0.98.5a: Antimatter Blaster 1400→1200 damage, ammo 20→14; Phase Lance flux 800→900/s. Brion (2026-11-15): needs testing to decide what the loadout should look like. Also note `stardust_stormbringer_shock` has 5 OP freed by the Hurricane's 25→20 cost. |
 | **Shop placement info in OP** | Put the *system* info in the OP forum post, not just planet names. |
 
 ---
