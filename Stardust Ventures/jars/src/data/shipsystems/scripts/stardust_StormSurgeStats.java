@@ -72,6 +72,12 @@ public class stardust_StormSurgeStats extends BaseShipSystemScript {
         }
     }
     public void unapply(MutableShipStatsAPI stats, String id) {
+        // Jet-phase movement mods. Normally removed at the 4-second switchover, but if the
+        // system ends before then they would otherwise persist for the rest of the battle.
+        stats.getMaxSpeed().unmodify(id);
+        stats.getAcceleration().unmodify(id);
+        stats.getDeceleration().unmodify(id);
+
         stats.getMaxTurnRate().unmodify(id);
         stats.getTurnAcceleration().unmodify(id);
         stats.getWeaponTurnRateBonus().unmodify(id);
