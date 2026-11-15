@@ -127,9 +127,9 @@ class stardust_InitialColonies {
     public fun addPerson(market: MarketAPI, rank: String, post: String): PersonAPI {
         var ip = Global.getSector().importantPeople
         val person = market.faction.createRandomPerson()
-        var setRank = rank
-        if (setRank == "none") { setRank = null.toString()
-        }
+        // "none" means no rank. Kotlin's null.toString() is the literal string "null",
+        // which is a nonexistent rank ID, so pass a real null instead.
+        val setRank: String? = if (rank == "none") null else rank
         person.rankId = setRank
         person.postId = post
         market.commDirectory.addPerson(person)
