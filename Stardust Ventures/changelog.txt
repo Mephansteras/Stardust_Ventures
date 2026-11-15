@@ -174,3 +174,8 @@ v0.9.6 = Rebalanced Storm Herald OP and DP to match Eagle
 		Added Hegemony Storm Herald variant
 		Slightly increased tracking of Diana's weapon projectiles
 		Reduced the DP cost of the Cosmic Horror
+v0.9.7 = Resprite and rework of the Solar Flare
+		Updated some variants
+		Added Commissioned Crews for Stardust Ventures
+		Added Wayfarer Background (nex) - Starts the player with intel about 2 ships and a weapon bp
+		Updated the Golden Ticket start to be around an SDV friendly planet and to allow Backgrounds to be used		

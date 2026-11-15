@@ -6,11 +6,11 @@
 
     "author": "Mephansteras",
 
-    "version": "0.9.6",
+    "version": "0.9.7",
 
     "description": "A faction and ship pack focused primarily on exploration, surveying, and living outside the core worlds.",
 
-    "gameVersion": "0.98a",
+    "gameVersion": "0.98.5a-RC4",
 
     "jars":["jars/Stardust_Ventures.jar"],
 
