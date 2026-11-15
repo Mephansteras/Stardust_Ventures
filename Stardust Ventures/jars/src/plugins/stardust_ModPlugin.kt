@@ -75,13 +75,11 @@ class stardust_ModPlugin : BaseModPlugin() {
     fun loadSettings() {
         // Use Lunalib config if that is installed, otherwise use the settings file
         if (HAVE_LUNALIB) {
-            GEN_SHOPS = getBoolean("stardustventures", "stardust_generate_shops")!!
-            STARDUST_SUBMARKETS = try {
-                getInt("stardustventures", "stardust_num_shops")!!
-            } catch (npe: NullPointerException) {
-                3
-            }
-            GEN_FACTION = getBoolean("stardustventures", "stardust_generate_faction")!!
+            // LunaLib returns null if a value hasn't been written yet; fall back to the
+            // defaults declared in data/config/LunaSettings.csv instead of crashing the load.
+            GEN_SHOPS = getBoolean("stardustventures", "stardust_generate_shops") ?: true
+            STARDUST_SUBMARKETS = getInt("stardustventures", "stardust_num_shops") ?: 3
+            GEN_FACTION = getBoolean("stardustventures", "stardust_generate_faction") ?: true
         } else {
             val setting = Global.getSettings().loadJSON(SETTINGS_FILE)
             STARDUST_SUBMARKETS = setting.getInt("numShops")
