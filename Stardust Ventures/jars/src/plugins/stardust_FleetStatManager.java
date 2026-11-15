@@ -13,7 +13,6 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 
-import com.fs.starfarer.campaign.CharacterStats;
 import data.hullmods.*;
 import data.scripts.everyframe.stardust_PartialSurvey;
 import data.scripts.everyframe.stardust_RuinsSurvey;
@@ -137,8 +136,6 @@ public class stardust_FleetStatManager implements EveryFrameScript
             commander = Global.getFactory().createPerson();
             fleet.setCommander(commander);
         }
-        commanderStats = commander.getFleetCommanderStats();
-
         if (fleet.isPlayerFleet())
         {
             commanderStats = Global.getSector().getPlayerStats();
@@ -148,9 +145,10 @@ public class stardust_FleetStatManager implements EveryFrameScript
             commanderStats = fleet.getCommanderStats();
         }
 
+        // No stats to modify: skip this fleet rather than dereference null below.
         if (commanderStats == null)
         {
-            commander.setStats(new CharacterStats());
+            return;
         }
 
         // Most fleets should have 1.0
