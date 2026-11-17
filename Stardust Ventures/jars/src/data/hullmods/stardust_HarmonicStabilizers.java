@@ -34,6 +34,10 @@ public class stardust_HarmonicStabilizers extends BaseHullMod {
 
     public void applyEffectsBeforeShipCreation(ShipAPI.HullSize hullSize, MutableShipStatsAPI stats, String id) {
         stats.getSuppliesPerMonth().modifyMult(id, SUPPLY_USE_MULT);
+
+        if (isSMod(stats)) {
+            stats.getSensorProfile().modifyFlat(id, SENSOR_PROFILE);
+        }
     }
 
     public String getDescriptionParam(int index, ShipAPI.HullSize hullSize) {
