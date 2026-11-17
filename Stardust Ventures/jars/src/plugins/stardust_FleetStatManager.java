@@ -151,90 +151,37 @@ public class stardust_FleetStatManager implements EveryFrameScript
             return;
         }
 
-        // Most fleets should have 1.0
-        // Ensure we can't have a penalty mult below 0
-        float currentNavPenalty = commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).getModifiedValue();
-        float penaltyReduction = -0.01f * stardust_WarpHarmonicResonator.NAVIGATION_PENALTY_REDUCTION;
-        float boostedPenaltyReduction = -0.01f * (stardust_HarmonicEnhancers.NAVIGATION_PENALTY_REDUCTION + stardust_WarpHarmonicResonator.NAVIGATION_PENALTY_REDUCTION);
-        if ( (currentNavPenalty + penaltyReduction) < 0.0)
+        // Permanent bonus, recomputed from the fleet on every pass. There is no stored on/off
+        // state to drift: the old version kept 365-day marker mods on the fleet and re-applied
+        // when they expired, reading a penalty value that still included its own reduction.
+        boolean hasResonator = false;
+        boolean hasEnhancers = false;
+        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy())
         {
-            float diff = currentNavPenalty + penaltyReduction;
-            penaltyReduction = penaltyReduction - diff;
+            if (member.getVariant().hasHullMod("stardust_WarpHarmonicResonator")) hasResonator = true;
+            if (member.getVariant().hasHullMod("stardust_HarmonicEnhancers")) hasEnhancers = true;
+            if (hasResonator && hasEnhancers) break;
         }
 
+        // Saves from earlier versions still carry the old 365-day markers; drop them.
+        MutableFleetStatsAPI fleetStats = fleet.getStats();
+        if (fleetStats.hasMod(HARMONIC_ID)) fleetStats.removeTemporaryMod(HARMONIC_ID);
+        if (fleetStats.hasMod(HARMONIC_ENH_ID)) fleetStats.removeTemporaryMod(HARMONIC_ENH_ID);
 
-        FleetDataAPI fleetData = fleet.getFleetData();
-        MutableFleetStatsAPI fleetStats = fleetData.getFleet().getStats();
-        boolean hasHarmonics = fleetStats.hasMod(HARMONIC_ID);
-        boolean hasHarmonicsEnh = fleetStats.hasMod(HARMONIC_ENH_ID);
-        boolean hasHarmonicMod = false;
-        boolean hasHarmonicEnhancerMod = false;
+        // Measure the penalty without our own modifier, so the clamp is always taken
+        // against what the Navigation skill and everything else left.
+        MutableStat navPenalty = commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT);
+        navPenalty.unmodify(HARMONIC_ID);
+        if (!hasResonator) return;
 
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
-            if (member.getVariant().hasHullMod("stardust_WarpHarmonicResonator"))
-            {
-                hasHarmonicMod = true;
-            }
-            if (member.getVariant().hasHullMod("stardust_HarmonicEnhancers"))
-            {
-                hasHarmonicEnhancerMod = true;
-                break;
-            }
-        }
+        float reduction = 0.01f * stardust_WarpHarmonicResonator.NAVIGATION_PENALTY_REDUCTION;
+        if (hasEnhancers) reduction += 0.01f * stardust_HarmonicEnhancers.NAVIGATION_PENALTY_REDUCTION;
 
-        if (hasHarmonics == false && hasHarmonicMod == true)
-        {
-            if (hasHarmonicEnhancerMod == true) {
-                commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).modifyFlat(HARMONIC_ID,
-                        boostedPenaltyReduction);
-                MutableStat fleetChecked = new MutableStat(0.0F);
-                fleetStats.addTemporaryModMult(365f, HARMONIC_ID, HARMONIC_DESC, 1f, fleetChecked);
-                fleetStats.addTemporaryModMult(365f, HARMONIC_ENH_ID, HARMONIC_DESC_ENH, 1f, fleetChecked);
-            }
-            else
-            {
-                commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).modifyFlat(HARMONIC_ID,
-                        penaltyReduction);
-                MutableStat fleetChecked = new MutableStat(0.0F);
-                fleetStats.addTemporaryModMult(365f, HARMONIC_ID, HARMONIC_DESC, 1f, fleetChecked);
-            }
+        // The penalty multiplier can't go below 0 (0 = terrain has no effect at all).
+        float remainingPenalty = Math.max(0f, navPenalty.getModifiedValue());
+        reduction = Math.min(reduction, remainingPenalty);
 
-        }
-        else if (hasHarmonics == true && hasHarmonicMod == false)
-        {
-            //commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).modifyFlat(HARMONIC_ID,
-            //        0.01f * stardust_WarpHarmonicResonator.NAVIGATION_PENALTY_REDUCTION);
-            commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).unmodify(HARMONIC_ID);
-            fleetStats.removeTemporaryMod(HARMONIC_ID);
-            if (hasHarmonicsEnh == true) {
-                fleetStats.removeTemporaryMod(HARMONIC_ENH_ID);
-            }
-        }
-        else if (hasHarmonics == true && hasHarmonicMod == true && hasHarmonicsEnh == false && hasHarmonicEnhancerMod == true)
-        {
-            // Enhanced harmonics has been added
-            // remove the old
-            commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).unmodify(HARMONIC_ID);
-            fleetStats.removeTemporaryMod(HARMONIC_ID);
-            // add the enhanced in
-            commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).modifyFlat(HARMONIC_ID,
-                    boostedPenaltyReduction);
-            MutableStat fleetChecked = new MutableStat(0.0F);
-            fleetStats.addTemporaryModMult(365f, HARMONIC_ID, HARMONIC_DESC, 1f, fleetChecked);
-            fleetStats.addTemporaryModMult(365f, HARMONIC_ENH_ID, HARMONIC_DESC_ENH, 1f, fleetChecked);
-        }
-        else if (hasHarmonics == true && hasHarmonicMod == true && hasHarmonicsEnh == true && hasHarmonicEnhancerMod == false)
-        {
-            // Enhanced harmonics is gone, need to reset to base
-            // remove the old
-            commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).unmodify(HARMONIC_ID);
-            fleetStats.removeTemporaryMod(HARMONIC_ID);
-            // add the normal back
-            commanderStats.getDynamic().getStat(Stats.NAVIGATION_PENALTY_MULT).modifyFlat(HARMONIC_ID,
-                    penaltyReduction);
-            MutableStat fleetChecked = new MutableStat(0.0F);
-            fleetStats.addTemporaryModMult(365f, HARMONIC_ID, HARMONIC_DESC, 1f, fleetChecked);
-        }
+        if (reduction > 0f) navPenalty.modifyFlat(HARMONIC_ID, -reduction);
     }
 
     // Stardust Ventures commission bonus: +sensor range while commissioned.
