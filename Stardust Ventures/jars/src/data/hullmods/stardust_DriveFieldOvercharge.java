@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
+import com.fs.starfarer.api.util.Misc;
 import org.magiclib.util.MagicIncompatibleHullmods;
 
 import java.util.HashSet;
@@ -15,7 +16,8 @@ public class stardust_DriveFieldOvercharge extends BaseHullMod {
     public static final float BURN_BONUS = 1;
     public static final float SENSOR_PROFILE = 300f;
 
-    private static final float SUPPLY_USE_MULT = 1.25f;
+    // ×2.25 supplies/month (+125%). Intentionally expensive.
+    private static final float SUPPLY_USE_MULT = 2.25f;
 
     private static final Set<String> BLOCKED_HULLMODS = new HashSet<>(1);
 
@@ -37,7 +39,7 @@ public class stardust_DriveFieldOvercharge extends BaseHullMod {
     public void applyEffectsBeforeShipCreation(HullSize hullSize, MutableShipStatsAPI stats, String id) {
         stats.getDynamic().getMod(Stats.FLEET_BURN_BONUS).modifyFlat(id, BURN_BONUS);
         stats.getSensorProfile().modifyFlat(id, SENSOR_PROFILE);
-        stats.getSuppliesPerMonth().modifyMult(id, (1 + SUPPLY_USE_MULT));
+        stats.getSuppliesPerMonth().modifyMult(id, SUPPLY_USE_MULT);
 
         boolean sMod = isSMod(stats);
         if (sMod) {
@@ -48,7 +50,7 @@ public class stardust_DriveFieldOvercharge extends BaseHullMod {
     public String getDescriptionParam(int index, HullSize hullSize) {
         if (index == 0) return "" + (int) BURN_BONUS;
         if (index == 1) return "" + (int) SENSOR_PROFILE;
-        if (index == 2) return "" + (int) (((SUPPLY_USE_MULT - 1) * 100) * 2) + "%";
+        if (index == 2) return Misc.getRoundedValueMaxOneAfterDecimal((SUPPLY_USE_MULT - 1f) * 100f) + "%";
         if (index == 3) return "" + (int) SENSOR_PROFILE;
         return null;
     }
