@@ -178,4 +178,13 @@ v0.9.7 = Resprite and rework of the Solar Flare
 		Updated some variants
 		Added Commissioned Crews for Stardust Ventures
 		Added Wayfarer Background (nex) - Starts the player with intel about 2 ships and a weapon bp
-		Updated the Golden Ticket start to be around an SDV friendly planet and to allow Backgrounds to be used		
+		Updated the Golden Ticket start to be around an SDV friendly planet and to allow Backgrounds to be used
+		Updated for Starsector 0.98.5a-RC7
+		Fixed Storm Surge leaving the ship with boosted speed and acceleration if the system ended early
+		Fixed a crash on game load when LunaLib settings had not been saved yet
+		Fixed a possible crash in the Harmonics fleet bonus
+		Fixed colony staff being given an invalid rank
+		Harmonic navigation bonus is now permanent; it no longer weakens over time or pushes terrain penalties below zero
+		Harmonic Stabilizers and Enhancers: the S-mod sensor profile penalty now applies
+		Drive Field Overcharge and Harmonic Stabilizers/Enhancers now show their real supply cost (the cost itself is unchanged)
+		SDV shops charge the military market tariff (30%) in Survival Mode
