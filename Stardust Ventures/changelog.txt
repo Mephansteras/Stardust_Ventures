@@ -188,3 +188,7 @@ v0.9.7 = Resprite and rework of the Solar Flare
 		Harmonic Stabilizers and Enhancers: the S-mod sensor profile penalty now applies
 		Drive Field Overcharge and Harmonic Stabilizers/Enhancers now show their real supply cost (the cost itself is unchanged)
 		SDV shops charge the military market tariff (30%) in Survival Mode
+		Storm Bringer max speed increased from 60 to 70 to stay ahead of the faster 0.98.5a Conquest
+		Doubled the supply use increase of Harmonic Stabilizers and Harmonic Enhancers (12.5% to 25%)
+		Updated the stock Warp Diver variant for the 0.98.5a weapon changes
+		Storm Bringer Shock variant spends the OP freed by the cheaper Hurricane

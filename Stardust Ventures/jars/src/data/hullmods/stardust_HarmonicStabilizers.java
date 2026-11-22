@@ -12,7 +12,7 @@ import java.util.Set;
 public class stardust_HarmonicStabilizers extends BaseHullMod {
 
     public static final float ACCELERATION_BONUS = 0.5f;
-    private static final float SUPPLY_USE_MULT = 1.125f;
+    private static final float SUPPLY_USE_MULT = 1.25f;
     public static final float SENSOR_PROFILE = 100f;
 
     private static final Set<String> BLOCKED_HULLMODS = new HashSet<>(1);

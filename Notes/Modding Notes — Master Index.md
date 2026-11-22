@@ -145,8 +145,6 @@ and the dialog/credits flow. Mod-added markets are included automatically (on-th
 | **Proton gun** | Revisit damage & flux — a bit too flux-efficient right now. |
 | **Cloudburst missiles** | Reworked (DONE) but may still want value tweaks. |
 | **Third-party worlds ignoring colonization guards** | Same bug class, two known cases — whatever fixes one likely fixes both. (1) **Wide Horizons** has a Dark System that can apparently be colonized; prevent if possible. (2) **Unknown Skies'** Sakura World can get populated even when set to untouchable-by-AI. Need to sort this out for world-gen colonies generally. |
-| **Storm Bringer vs. 0.98.5a Conquest** | Vanilla Conquest went 45→55 speed (accel 20→25, decel 15→20), so the Storm Bringer's speed edge over its baseline fell from +15 to +5. Brion (2026-11-15): *probably* raise its speed, but sim it against the new Conquest first. |
-| **Warp Diver stock loadout** | Hit twice by 0.98.5a: Antimatter Blaster 1400→1200 damage, ammo 20→14; Phase Lance flux 800→900/s. Brion (2026-11-15): needs testing to decide what the loadout should look like. Also note `stardust_stormbringer_shock` has 5 OP freed by the Hurricane's 25→20 cost. |
 | **Shop placement info in OP** | Put the *system* info in the OP forum post, not just planet names. |
 
 ---
@@ -183,6 +181,20 @@ and the dialog/credits flow. Mod-added markets are included automatically (on-th
   a row in `data/config/CommissionBonus/TechpriestCommission.csv`, the hidden display-only hullmod
   `stardust_CHM_commission`, and the actual fleet-stat application in `stardust_FleetStatManager`. The reason
   it takes three pieces is a reusable API constraint — see §8.
+- **Storm Bringer speed vs. 0.98.5a Conquest** — **DONE** (0.9.7). Max speed 60→70; accel/decel left at 30.
+  Vanilla Conquest went 45→55, shrinking the Storm Bringer's lead from +15 to +5. Brion (2026-11-22, after
+  playtesting) picked +10 over the Conquest instead of the old +15: most of the edge back, without a
+  battlecruiser reaching Eagle-class speed.
+- **Celestial Guide Harmonic upgrade supply penalty doubled** — **DONE** (0.9.7, Brion's playtest call 2026-11-22).
+  The *increase* doubled, OP cost untouched: Stabilizers and Enhancers `SUPPLY_USE_MULT` 1.125 → 1.25 (+12.5% → +25%),
+  Drive Field Overcharge was tried at 2.25 → 3.5 (+250%) and reverted to 2.25: Brion checked it in game and
+  it was too much. Silencers has no supply penalty.
+- **Warp Diver stock loadout after 0.98.5a** — **DONE** (0.9.7, Brion, 2026-11-22, after playtesting). The weapons
+  stayed the same despite the Antimatter Blaster and Phase Lance nerfs; the only change was flux capacitors
+  13→14 and vents 16→17 in `stardust_warpdiver_stock.variant`.
+- **Storm Bringer Shock variant refit** — **DONE** (0.9.7, Brion, 2026-11-22). The 5 OP freed by the 0.98.5a
+  Hurricane cost cut (25→20) went into flux capacitors, 24→29. Only the Celestial Guide can
+  mount these (all require the built-in `stardust_WarpHarmonicResonator`). Java constants, so it needs a jar rebuild.
 
 ### Exploration background — design record (built)
 
