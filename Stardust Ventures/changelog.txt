@@ -179,7 +179,7 @@ v0.9.7 = Resprite and rework of the Solar Flare
 		Added Commissioned Crews for Stardust Ventures
 		Added Wayfarer Background (nex) - Starts the player with intel about 2 ships and a weapon bp
 		Updated the Golden Ticket start to be around an SDV friendly planet and to allow Backgrounds to be used
-		Updated for Starsector 0.98.5a-RC7
+		Updated for Starsector 0.98.5a-RC9
 		Fixed Storm Surge leaving the ship with boosted speed and acceleration if the system ended early
 		Fixed a crash on game load when LunaLib settings had not been saved yet
 		Fixed a possible crash in the Harmonics fleet bonus
