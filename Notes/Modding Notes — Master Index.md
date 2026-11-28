@@ -23,8 +23,7 @@ Related docs:
 | **Hospital ship** | Fleetwide reduction of crew casualties, diminishing returns for multiples. Destroyer-size, high min crew — basically a Nebula with lower max crew. |
 | **Pirate Moonlight Walker** | Pirate variant with secure cargo holds. |
 | **Capital ships (line)** | Industry capitals: ore smelter, fuel refinery, factory ships. Exploration command capital (hullmod: better survey with additional survey ships in fleet?). Salvage/Repair/Refit ship. |
-| **Solar Flare rework** | Give it a B deck + resprite so it earns the Fleet Carrier role. (See [[solar-flare-reveal-effect]] memory for the reveal-effect technique already explored; [[starsector-dp-from-supplies-recover]] for DP costing.) |
-| **Warp Diver system** | Current version is just the Omen's. We want something interesting and unique. Need to review other mods E-War ships to see what they do. We want something interesting and hopefully fairly unique.|
+| **Warp Diver system** | Current version is just the Omen's. We want something interesting and unique. Need to review other mods' E-War ships to see what they do. **Leads to review** (originally jotted as alternate Storm Bringer systems, before Thunder Clap shipped — they're E-War-flavored, so they belong here now): prv Starworks' **Gravity Shield** (Rok class) and **Repulsive Damper Field**. |
 
 ## 2. To Do — Weapons
 
@@ -53,7 +52,6 @@ Related docs:
 | Item | Difficulty | Effort | Notes |
 |---|---|---|---|
 | **Crisis questline** | High | Very High | The biggest item here. Multi-stage: deliver setup items → defend the settlement from a Deserter invasion fleet → branching world-state outcome (new hostile faction / pirate base if it succeeds) → later step to set up an SDV shop. Realistically wants `BaseHubMission` (**not yet used anywhere in the mod** — first-time framework adoption, same call as the [Monoco plan](Monoco%20Legacy%20Quest%20Plan.md) §Section B). Shares debris/fleet-spawn plumbing with Monoco. |
-| **Exploration background** | Low | Low | A **Nexerelin character background** (the pick-a-background step at new-game), *not* a custom start like Golden Ticket. Framework = one row in `data/config/exerelin/character_backgrounds.csv` + a class extending `exerelin.campaign.backgrounds.BaseCharacterBackground`; effect applied in `onNewGameAfterTimePass()`. RAT's `src/assortment_of_things/backgrounds/*.kt` are copy-paste templates. All three sites are plain **breadcrumb markers** (`BreadcrumbIntelV2`) — no reward, no timeout — reusing vanilla picker logic. See the implementation sketch below. Soft-depends on Nex (the faction already does). |
 | **Combat chatter** | Low | Med | No integration exists yet, but the Combat Chatter mod is **data-driven** — add a character set (JSON/CSV) and map SDV pilots to it. Almost no new code; the bulk of the effort is *writing* the chatter lines (a lot of them, in voice). |
 | **SDV station reps** | Med | Med | Reuses the existing submarket footprint (`openSubMarkets()`). Add a rep person + a Rules.csv interaction menu for production orders / surplus-ship sales / buying. The "let them buy Stabilized Cargo container locations" sub-idea is more novel and unproven — treat that piece as **High** difficulty and scope it separately. |
 | **Danlia → exploration contact** | Med | Med | Retag Danlia from a bounty-giving *military* contact to an *exploration* one (scan derelict/station, survey planet). **Not a drop-in reuse of old vanilla code** — see the sketch below. Keep her buy/sell-ship options (those come from the submarket + Rules.csv, not the contact tag). First-time `BaseHubMission` use for the mod (same framework flagged for the Crisis/Monoco plans). |
@@ -82,7 +80,8 @@ code to just point Danlia at.
 - `BaseHubMission` already provides the target-picking / `spawnDerelict*` / `setEntityMissionRef` / staged-reward
   plumbing; copy the *behavior* (target filters, reward/timer, ambush-fleet options) from the vanilla
   `AnalyzeEntityMissionIntel` / `SurveyPlanetMissionIntel` and `AnalyzeEntityIntelCreator.initPicker()` (the same
-  picker referenced in the exploration-background sketch above).
+  picker the shipped Exploration background also reuses — see its design record in §6, and the class itself
+  for a working `AnalyzeEntityIntelCreator`-style scan loop).
 - Register them via a mod `data/campaign/person_missions.csv`. **Scope them to Danlia via the `person id` column**
   (= `stardust_danlia`) rather than a shared `science` tag, so we don't accidentally arm every other faction's
   science contacts with SDV missions.
@@ -139,59 +138,13 @@ markets (see decisions).
 **Net:** the hard part (install + eligibility) is vanilla; the new work is a market-search loop, one rules command,
 and the dialog/credits flow. Mod-added markets are included automatically (on-theme). **Difficulty Med · Effort Med.**
 
-### Exploration background — implementation sketch (vanilla reuse)
-
-**Design (locked):** all three sites are plain **breadcrumb markers** — no reward, no timeout, no accept step.
-Just intel that guides the player out to explore, and **obfuscated on purpose** ("an unidentified blueprint,"
-"a derelict warship") so the actual item/ship is only revealed on arrival. Applied from the background's
-`onNewGameAfterTimePass()`. Vanilla API source lives in `starsector-core/starfarer.api.zip` →
-`com/fs/starfarer/api/impl/campaign/...`.
-
-**The marker: `BreadcrumbIntelV2`** (`...intel.misc.BreadcrumbIntelV2`) is exactly this — no custom intel class needed.
-- `new BreadcrumbIntelV2(targetEntity)`, then `setTitle(...)` / `setText(...)` for fully custom, obfuscated
-  wording; register via the intel manager. Reuse the same class for all three markers (vary title/text/target).
-- It's a passive `FleetLogIntel`: **no reward, no duration, no accept**. `setRemoveTrigger(target)` auto-clears
-  it once the player recovers/salvages the target. Tagged `INTEL_EXPLORATION`, has a player delete button. Map
-  marker points at the target's system (or the entity itself via `setShowSpecificEntity(true)`).
-
-**Weapon-blueprint site.** Pick a random *unknown, rare* BP by copying `BlueprintIntel.pickItem()` (weapon path:
-iterate weapon specs, keep `Items.TAG_RARE_BP`, skip `NO_DROP` and already-known) — this keeps it a genuine
-"unknown blueprint" without hard-coding one. Plant it into an undiscovered `Tags.SALVAGEABLE` entity via the
-special-item-drop / `BaseSalvageSpecial.addExtraSalvage(...)` call `BlueprintIntel` uses, then point a
-`BreadcrumbIntelV2` at that entity. BP identity is revealed only on salvage.
-- **Decision (locked):** roll from the full vanilla rare-BP pool, **not** SDV-only. The background is SDV-flavored
-  (an exploration-focused shipyard offers it), but the reward can be anything — same as vanilla BP finds.
-
-**Two cruiser+ derelict ships.** No planting — reuse *existing* derelict ships. Borrow the target-scan loop from
-`AnalyzeEntityIntelCreator.initPicker()` (walk `getStarSystems()`, collect `Tags.SALVAGEABLE`, skip
-`EXPIRES`/claimed/`NOT_RANDOM_MISSION_TARGET`/weapon-cache/far-orbit/`THEME_HIDDEN`) and add a **cruiser+
-derelict-ship filter** (keep only derelict ships; read the stored variant's `hullSize >= CRUISER` — see
-`DerelictShipEntityPlugin`). Pick 2, point a `BreadcrumbIntelV2` at each. They stay recoverable through normal salvage.
-- **Worst case** (few/no suitable derelicts near the start — unlikely in a fresh sector): spawn a couple via the
-  existing `stardust_Gen.java` debris methods, then point the same markers at them.
-
-**Not using the reward missions.** `AnalyzeEntityMissionIntel` (the faction "scan derelict" bounty) and the full
-`BlueprintIntel` mission both carry a credit reward, a 120-day timer, named targets, and scavenger/Pather ambush
-fleets — all deliberately dropped here. We reuse only their *picking* logic and render with `BreadcrumbIntelV2`.
-
-**Two separate vanilla BP-location sources (reference).** These are *different* code paths — don't conflate them:
-- **Flashy Individual** = the `sitm` bar event = `BlueprintIntel` (`...missions.BlueprintIntel`, a
-  `HubMissionWithBarEvent`). The flashily-dressed pirate "salvor" who buys a round and sells you a treasure map;
-  picks a rare fighter/weapon/ship BP, plants it, breadcrumbs the location. All `$sitm_*` rules vars are this class.
-- **Historian** = `WeaponBlueprintOffer` / `BaseHistorianOfferWithLocation` (`...intel.bar.events.historian`) —
-  the recurring historian contact. Separate system.
-We need neither wrapper — just `BlueprintIntel.pickItem()` + its plant call.
-
-**Net:** no new intel class; the only new code is the background class, two small picker/filters (BP + cruiser+
-derelict), the BP plant, and three `BreadcrumbIntelV2` markers. **Difficulty Low · Effort Low.**
-
 ## 5. To Do — Balance & bug checks
 
 | Item | Notes |
 |---|---|
 | **Proton gun** | Revisit damage & flux — a bit too flux-efficient right now. |
 | **Cloudburst missiles** | Reworked (DONE) but may still want value tweaks. |
-| **Initial colonization code** | Wide Horizons has a Dark System that can apparently be colonized. Prevent if possible. |
+| **Third-party worlds ignoring colonization guards** | Same bug class, two known cases — whatever fixes one likely fixes both. (1) **Wide Horizons** has a Dark System that can apparently be colonized; prevent if possible. (2) **Unknown Skies'** Sakura World can get populated even when set to untouchable-by-AI. Need to sort this out for world-gen colonies generally. |
 | **Shop placement info in OP** | Put the *system* info in the OP forum post, not just planet names. |
 
 ---
@@ -207,11 +160,68 @@ derelict), the BP plant, and three `BreadcrumbIntelV2` markers. **Difficulty Low
 - Storm Bringer hullmod (−10% weapon OP, +25% durability, −10% recoil) — **DONE**
 - Fix streak/stream typo in ids — **DONE**
 - Collapse Diana's weapons into one type per size (smart munition: +hard flux on shield, +armor dmg on armor, AOE frag on hull; actual tracking projectiles) — **DONE**
-- Artemis Dart / Arrow / Javelin smart guided ballistic system (Kinetic/HE/Frag; high cost, low flux & fire rate) — **DONE** (shipped as **Diana's weapon line**)
+- Artemis Dart / Arrow / Spear smart guided ballistic system (Kinetic/HE/Frag; high cost, low flux & fire rate) — **DONE** (shipped as **Diana's weapon line**: `stardust_dianadart` / `stardust_dianaarrow` / `stardust_dianaspear`)
 - Upgrade Celestial Guide hazard reduction (navigation no longer does it; unique non-stacking upgrade paths) — **DONE**
 - Cloudburst missile rework — **DONE** (maybe value tweaks, see §5)
 - Debris field in a random red/white dwarf system (pirate DD + frigate wreck, sunbeam/stargazer/storm-seeker wreck, horizon/moonlight/ion-skimmer wreck) — **DONE**
 - Diana's Dart description "Arrow"→"Dart" typo fix — **DONE**
+- **Solar Flare rework** — **DONE** (0.9.7). All three parts of the original ask shipped: B deck added
+  (`ship_data.csv` now 5 fighter bays), full resprite (plus `graphics/ships/working/` sources), and a unique
+  ship system replacing the borrowed one — **Solar Wind** (`stardust_solarwind.system`, `stardust_SolarWindAI`,
+  `stardust_SolarWindBoostStats`, `stardust_SolarFlareRevealEffect`). Closed on the user's call 2026-08-09:
+  no open items, wants more playtesting and will reopen if anything surfaces. See
+  [[solar-wind-multicarrier-coordination]] for the fleet-wide buff design and [[solar-flare-reveal-effect]]
+  for the decorative-weapon fade technique. Still parked pending play data: [[solar-wind-overflow-effects-idea]].
+- **Exploration background ("Wayfarer")** — **DONE**. Nexerelin character background granting three passive,
+  obfuscated exploration leads at new game. `stardust_exploration` row in
+  `data/config/exerelin/character_backgrounds.csv` + [stardust_ExplorationBackground.java](../Stardust%20Ventures/jars/src/data/scripts/campaign/backgrounds/stardust_ExplorationBackground.java).
+  Design record below.
+- **CHM commission bonus** — **DONE**. +20% fleet sensor range while commissioned by Stardust Ventures, via the
+  Commissioned Hull Mods mod (soft dependency — absent CHM, nothing happens and nothing errors). Three pieces:
+  a row in `data/config/CommissionBonus/TechpriestCommission.csv`, the hidden display-only hullmod
+  `stardust_CHM_commission`, and the actual fleet-stat application in `stardust_FleetStatManager`. The reason
+  it takes three pieces is a reusable API constraint — see §8.
+- **Storm Bringer speed vs. 0.98.5a Conquest** — **DONE** (0.9.7). Max speed 60→70; accel/decel left at 30.
+  Vanilla Conquest went 45→55, shrinking the Storm Bringer's lead from +15 to +5. Brion (2026-11-22, after
+  playtesting) picked +10 over the Conquest instead of the old +15: most of the edge back, without a
+  battlecruiser reaching Eagle-class speed.
+- **Celestial Guide Harmonic upgrade supply penalty doubled** — **DONE** (0.9.7, Brion's playtest call 2026-11-22).
+  The *increase* doubled, OP cost untouched: Stabilizers and Enhancers `SUPPLY_USE_MULT` 1.125 → 1.25 (+12.5% → +25%),
+  Drive Field Overcharge was tried at 2.25 → 3.5 (+250%) and reverted to 2.25: Brion checked it in game and
+  it was too much. Silencers has no supply penalty.
+- **Warp Diver stock loadout after 0.98.5a** — **DONE** (0.9.7, Brion, 2026-11-22, after playtesting). The weapons
+  stayed the same despite the Antimatter Blaster and Phase Lance nerfs; the only change was flux capacitors
+  13→14 and vents 16→17 in `stardust_warpdiver_stock.variant`.
+- **Storm Bringer Shock variant refit** — **DONE** (0.9.7, Brion, 2026-11-22). The 5 OP freed by the 0.98.5a
+  Hurricane cost cut (25→20) went into flux capacitors, 24→29. Only the Celestial Guide can
+  mount these (all require the built-in `stardust_WarpHarmonicResonator`). Java constants, so it needs a jar rebuild.
+
+### Exploration background — design record (built)
+
+Kept because the *reasoning* isn't recoverable from the code, and the vanilla landscape here is easy to
+misread on a second visit. The how-to that used to live here is now the class itself.
+
+**Design (locked):** all three sites are plain breadcrumb markers — no reward, no timeout, no accept step.
+Just intel that guides the player out to explore, **obfuscated on purpose** ("an unidentified blueprint,"
+"a derelict warship") so the actual item/ship is only revealed on arrival.
+
+**Why not the reward missions.** `AnalyzeEntityMissionIntel` (the faction "scan derelict" bounty) and the full
+`BlueprintIntel` mission both carry a credit reward, a 120-day timer, named targets, and scavenger/Pather
+ambush fleets — all deliberately dropped. We reuse only their *picking* logic and render with
+`BreadcrumbIntelV2`, which is a passive `FleetLogIntel`: no reward, no duration, no accept.
+
+**Locked call on the blueprint:** roll from the **full vanilla rare-BP pool, not SDV-only**. The background is
+SDV-flavored (an exploration shipyard offers it), but the find can be anything — same as vanilla BP finds.
+
+**Two separate vanilla BP-location sources — don't conflate them.** This is the part worth keeping:
+- **Flashy Individual** = the `sitm` bar event = `BlueprintIntel` (`...missions.BlueprintIntel`, a
+  `HubMissionWithBarEvent`). The flashily-dressed pirate "salvor" who buys a round and sells you a treasure
+  map; picks a rare fighter/weapon/ship BP, plants it, breadcrumbs the location. All `$sitm_*` rules vars are
+  this class.
+- **Historian** = `WeaponBlueprintOffer` / `BaseHistorianOfferWithLocation` (`...intel.bar.events.historian`) —
+  the recurring historian contact. Separate system.
+
+We needed neither wrapper — just `BlueprintIntel.pickItem()`'s roll and `BaseSalvageSpecial.addExtraSalvage(...)`.
 
 ---
 
@@ -222,7 +232,9 @@ derelict), the BP plant, and three `BreadcrumbIntelV2` markers. **Difficulty Low
 
 ---
 
-## 8. Technical references (from other modders — reusable code/API)
+## 8. Technical references (reusable code/API)
+
+*Mostly gathered from other modders; a few are our own findings, marked as such.*
 
 - **Fighter jitter color (ship system glow).** Fighters glow on attack runs via the ship system's jitter color. To recolor (vanilla is red):
   ```java
@@ -235,6 +247,28 @@ derelict), the BP plant, and three `BreadcrumbIntelV2` markers. **Difficulty Low
   fleet.getStats().getAccelerationMult().modifyMult("drg_drivefield", 1f + accelBonus, "Drive Field Compressor");
   ```
   Reference: High Tech Expansion `src/plugins/drgFleetStatManager`. *(via BadDragn)*
+- **Fleet-wide bonuses: the marker-hullmod two-step.** *(our own — generalized from the CHM commission work, §6.)*
+  The same constraint BadDragn's note runs into, stated as a rule: **a hullmod's `apply()` only ever receives the
+  per-ship `MutableShipStatsAPI`, so it cannot touch a fleet stat at all.** Anything fleet-level — sensor
+  range/strength, detectability, burn, fuel/supply use, acceleration — has to be routed through
+  `MutableFleetStatsAPI` by an `EveryFrameScript` fleet manager that keys off a **marker hullmod**:
+  ```java
+  // in the every-frame fleet manager, not the hullmod:
+  fleet.getStats().getSensorRangeMod().modifyPercent(ID, 20f, "Stardust Ventures Commission");
+  // ...and unmodify(ID) when no ship in the fleet carries the marker.
+  ```
+  The hullmod itself is then **display-only** (registered hidden), existing purely so the manager has something
+  to scan for. Keep the id/bonus constants on the hullmod class as the single source of truth for both halves.
+  Ours lives in `stardust_FleetStatManager` (registered by `stardust_ModPlugin`).
+- **Hooking a faction into Commissioned Hull Mods (CHM).** *(our own.)* Mod id is
+  `timid_commissioned_hull_mods` — note its folder is confusingly named "Commissioned Crews-…", and the *other*
+  "Commissioned Crews" is an unrelated mod, so code comments saying "Commissioned Crews" are a misnomer.
+  Register the faction→hullmod mapping in `data/config/CommissionBonus/TechpriestCommission.csv`
+  (`faction_id,hullmod_id`). **The filename must be exactly that** — CHM loads it via
+  `getMergedSpreadsheetDataForMod(...)` on a fixed path, which row-merges that relative path across all mods.
+  A uniquely-named file is simply ignored; the merge means your row is *added* without clobbering the vanilla
+  ones. CHM then auto-applies your hullmod to every ship while the player holds that commission. Verify in-game
+  via the fleet sensor-range tooltip. See [[chm-commission-integration]].
 - **Custom UI panels (pitfalls).** `CustomPanelAPI.createUIElement` gives a `TooltipMakerAPI` for vanilla/custom elements. `TooltipMakerAPI`s must be added to a panel via `CustomPanelAPI.addCustom` (creating one doesn't add it). If a TooltipMaker has a scroller, call `addCustom` **after** all its elements are added. UI-scaling already scales panel/element size — use fixed numbers for spacing/size, no manual adjusting. *(via Lukas)*
 - **StarFed fleet-shield code.** Free to reuse but messy, split across StarFed's *Federation Design* hullmod and *Auxiliary Shield* hullmod. *(via Sleepyfish)* — relevant to the fleet-shield cruiser in §1.
 - **Approlight repair references.** A-L Repair Bay increases fleet CR recovery. An Academy-class w/ firelink drones boosts out-of-combat repair speed + fields repair drones in combat. GMDA firefighter ship does out-of-combat repair increase. Relevant to the Salvage/Repair capital plan in §1. *(via lovhes, mrmagolor)*
@@ -263,7 +297,7 @@ derelict), the BP plant, and three `BreadcrumbIntelV2` markers. **Difficulty Low
 
 - **Thrasher-class destroyer** and **Slasher-class frigate** (EVE-inspired). If added, make them less energy-focused — they mainly used projectile weapons in EVE, so hybrid mounts would fit.
 - Diana's weapons were added to the Nex mining-strength table and given mining strength (logistic ships too). *(reporter's note)*
-- **Most common player request: more quests and other reasons to leave the core worlds.** General design direction, not a single item — expect more quests/bar events built around pulling the player out to explore going forward (the Exploration background, the Candle in the Dark quest §12, and the Danlia/Ravenna exploration-contact ideas in §4 are already steps in that direction).
+- **Most common player request: more quests and other reasons to leave the core worlds.** General design direction, not a single item — expect more quests/bar events built around pulling the player out to explore going forward (the Exploration background is shipped — §6 — and the Candle in the Dark quest §12 plus the Danlia/Ravenna exploration-contact ideas in §4 continue in that direction).
 
 ---
 

@@ -3,7 +3,7 @@
   "hullId": "stardust_stormbringer",
   "displayName": "Shock",
   "goalVariant": true,
-  "fluxCapacitors": 24,
+  "fluxCapacitors": 29,
   "fluxVents": 50,
   "quality": 1,
   "permaMods": [],

@@ -77,6 +77,12 @@ public class stardust_subMarketPlugin extends BaseSubmarketPlugin {
 
     @Override
     public float getTariff() {
+        // Survival Mode raises every vanilla tariff (open 40%, military 30%). Without this the
+        // SDV shop's flat 20% made it the cheapest legitimate market in the sector there.
+        // Match the military market, which is what this shop is modelled on.
+        if (Misc.isExtended()) {
+            return Global.getSettings().getFloat("ext_militaryMarketTariff");
+        }
         return 0.2f;
     }
 

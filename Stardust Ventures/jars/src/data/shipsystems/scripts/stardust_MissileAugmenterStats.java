@@ -13,8 +13,8 @@ public class stardust_MissileAugmenterStats extends BaseShipSystemScript {
     public void apply(MutableShipStatsAPI stats, String id, State state, float effectLevel) {
 
         stats.getMissileWeaponDamageMult().modifyMult(id, 1f + (DMG_BONUS_MULT * 0.01f));
-        stats.getMissileWeaponRangeBonus().modifyMult(id, 1f + (SPD_BONUS_MULT * 0.01f));
-        stats.getMissileMaxSpeedBonus().modifyMult(id, 1f + (RNG_BONUS_MULT * 0.01f));
+        stats.getMissileWeaponRangeBonus().modifyMult(id, 1f + (RNG_BONUS_MULT * 0.01f));
+        stats.getMissileMaxSpeedBonus().modifyMult(id, 1f + (SPD_BONUS_MULT * 0.01f));
         stats.getMissileAccelerationBonus().modifyMult(id, 1f + (ACL_BONUS_MULT * 0.01f));
 
     }
